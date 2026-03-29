@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Trang chủ — VietTravel Booking</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body class="landing">
+	<div th:replace="~{fragments/nav :: header}"></div>
+
+	<section class="landing-hero" th:style="|background-image: url('${heroBackground}');|">
+		<div class="landing-hero__overlay" aria-hidden="true"></div>
+		<div class="landing-hero__inner">
+			<h1>Khám phá thế giới cùng bạn</h1>
+			<p class="lead">Đặt tour trong vài phút — chọn điểm đến, ngày đi và số người. Ưu đãi mỗi tuần, hỗ trợ nóng 1900 1234.</p>
+
+			<form class="landing-search" method="get" th:action="@{/tours}">
+				<div class="grid-4">
+					<div>
+						<label for="hero-keyword">Điểm đến</label>
+						<input id="hero-keyword" type="search" name="keyword" list="dest-suggestions"
+						       placeholder="Đà Nẵng, Phú Quốc, Thái Lan..."/>
+						<datalist id="dest-suggestions">
+							<option value="Đà Nẵng"/>
+							<option value="Phú Quốc"/>
+							<option value="Thái Lan"/>
+							<option value="Hà Nội"/>
+							<option value="Hồ Chí Minh"/>
+							<option th:each="loc : ${allLocations}" th:value="${loc.name}"/>
+						</datalist>
+					</div>
+					<div>
+						<label for="hero-date">Ngày đi</label>
+						<input id="hero-date" type="date" name="departDate"/>
+					</div>
+					<div>
+						<label for="hero-party">Số người</label>
+						<input id="hero-party" type="number" name="partySize" min="1" max="50" value="2"/>
+					</div>
+					<div>
+						<button type="submit" class="btn" style="width:100%;"><i class="bi bi-search"></i> Tìm kiếm</button>
+					</div>
+				</div>
+			</form>
+		</div>
+	</section>
+
+	<main class="main--wide">
+		<p class="alert alert-success" th:if="${param.newsletter != null and param.newsletter[0] == 'ok'}" style="margin:0 1.25rem 1rem;">
+			Cảm ơn bạn! Chúng tôi đã ghi nhận email đăng ký nhận tin.
+		</p>
+		<p class="alert alert-info" th:if="${param.newsletter != null and param.newsletter[0] == 'invalid'}" style="margin:0 1.25rem 1rem;">
+			Vui lòng nhập email hợp lệ.
+		</p>
+
+		<section class="landing-section reveal" id="danh-muc">
+			<div class="landing-section__head">
+				<h2>Danh mục tour</h2>
+				<a class="muted" th:href="@{/tours}">Xem tất cả <i class="bi bi-arrow-right"></i></a>
+			</div>
+			<div class="landing-cat-grid">
+				<a class="landing-cat-card"
+				   th:each="cat : ${tourCategories}"
+				   th:href="@{/tours(category=${cat.name()})}">
+					<span class="emoji" aria-hidden="true" th:text="${cat.emoji}">🌿</span>
+					<strong th:text="${cat.displayName}">Tour sinh thai</strong>
+					<span class="muted" style="font-size:0.82rem;" th:text="${cat.subtitle}">Mo ta</span>
+				</a>
+			</div>
+		</section>
+
+		<section class="landing-section reveal" id="noi-bat">
+			<div class="landing-section__head">
+				<h2>Tour nổi bật</h2>
+				<a class="muted" th:href="@{/tours}">Khám phá thêm</a>
+			</div>
+			<div class="landing-tour-grid" th:if="${featuredTours != null and !#lists.isEmpty(featuredTours)}">
+				<a class="landing-tour-card" th:each="t : ${featuredTours}" th:href="@{/tours/{id}(id=${t.id})}">
+					<div class="landing-tour-card__img">
+						<img th:src="${(t.coverImage != null and !#strings.isEmpty(t.coverImage)) ? t.coverImage : defaultTourCover}"
+						     th:alt="${t.name}" loading="lazy"/>
+					</div>
+					<div class="landing-tour-card__body">
+						<span class="pill" th:text="${t.location != null ? t.location.name : 'Đang cập nhật'}">Địa điểm</span>
+						<h3 th:text="${t.name}">Tên tour</h3>
+						<div class="landing-tour-card__meta">
+							<span class="landing-stars" th:with="avg=${tourAvgRatings[t.id] != null ? tourAvgRatings[t.id] : 0}, cnt=${tourReviewCounts[t.id] != null ? tourReviewCounts[t.id] : 0}">
+								<i class="bi bi-star-fill"></i>
+								<span th:text="${#numbers.formatDecimal(avg, 1, 'COMMA', 1, 'POINT')}">4.8</span>
+								<span class="muted" th:text="${' (' + cnt + ' đánh giá)'}">(0)</span>
+							</span>
+						</div>
+						<div class="landing-tour-card__footer">
+							<span class="price price--hot" th:text="${#numbers.formatDecimal(t.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span>
+							<span class="btn btn-secondary" style="margin:0;padding:0.45rem 0.85rem;">Xem chi tiết</span>
+						</div>
+					</div>
+				</a>
+			</div>
+			<div class="card muted reveal" th:if="${featuredTours == null or #lists.isEmpty(featuredTours)}">
+				Chưa có tour nổi bật. Hãy thêm tour trong trang quản trị.
+			</div>
+		</section>
+
+		<section class="landing-section reveal" id="flash-sale">
+			<div class="landing-flash" th:if="${homeFlashPromotion != null}">
+				<div>
+					<strong style="font-size:1.15rem;">Flash sale — Mã <span th:text="${homeFlashPromotion.code}">SALE</span></strong>
+					<div class="landing-flash__badges" style="margin-top:0.5rem;">
+						<span class="landing-badge" th:if="${homeFlashPromotion.discountType.name() == 'PERCENT'}"
+						      th:text="${'-'+#numbers.formatDecimal(homeFlashPromotion.discountValue, 0, 'COMMA', 0, 'POINT')+'%'}">-20%</span>
+						<span class="landing-badge" th:if="${homeFlashPromotion.discountType.name() != 'PERCENT'}"
+						      th:text="${'-'+#numbers.formatDecimal(homeFlashPromotion.discountValue, 0, 'COMMA', 0, 'POINT')+' đ'}">-50k</span>
+						<span class="landing-badge landing-badge--hot"><i class="bi bi-fire"></i> HOT</span>
+					</div>
+				</div>
+				<div class="landing-countdown" id="flash-countdown"
+				     th:attr="data-end-ms=${homeFlashPromotion.expiryDate.toEpochMilli()}">
+					<span>Kết thúc sau:</span>
+					<span id="cd-hours">00</span>h
+					<span id="cd-mins">00</span>m
+					<span id="cd-secs">00</span>s
+				</div>
+				<a class="btn btn-accent" style="margin:0;" th:href="@{/tours}">Đặt tour ngay</a>
+			</div>
+			<div class="landing-flash" th:if="${homeFlashPromotion == null}" style="background:linear-gradient(90deg,#0d6efd,#6ea8fe);">
+				<div>
+					<strong style="font-size:1.1rem;">Ưu đãi tuần này</strong>
+					<p style="margin:0.35rem 0 0;opacity:0.95;font-size:0.92rem;">Xem mã giảm giá đang hiệu lực và áp dụng khi đặt tour.</p>
+				</div>
+				<a class="btn btn-accent" style="margin:0;" th:href="@{/promotions}">Xem khuyến mãi</a>
+			</div>
+		</section>
+
+		<section class="landing-section reveal" id="diem-den">
+			<div class="landing-section__head">
+				<h2>Điểm đến phổ biến</h2>
+				<a class="muted" th:href="@{/tours}">Tất cả điểm đến</a>
+			</div>
+			<div class="landing-dest-grid" th:if="${popularDestinations != null and !#lists.isEmpty(popularDestinations)}">
+				<a class="landing-dest" th:each="loc : ${popularDestinations}" th:href="@{/tours(locationId=${loc.id})}">
+					<img th:src="${(loc.image != null and !#strings.isEmpty(loc.image)) ? loc.image : 'https://images.unsplash.com/photo-1528181304800-259b08848526?w=600&q=80'}"
+					     th:alt="${loc.name}" loading="lazy"/>
+					<div class="landing-dest__overlay" th:text="${loc.name}">Hà Nội</div>
+				</a>
+			</div>
+			<div class="card muted" th:if="${popularDestinations == null or #lists.isEmpty(popularDestinations)}">
+				Chưa có dữ liệu điểm đến. Thêm địa điểm trong quản trị để hiển thị ảnh và liên kết tour.
+			</div>
+		</section>
+
+		<section class="landing-section reveal landing-reviews" id="danh-gia">
+			<div class="landing-section__head">
+				<h2>Đánh giá khách hàng</h2>
+				<span class="muted">Trải nghiệm thật từ người đã đặt tour</span>
+			</div>
+			<div class="landing-reviews__track" th:if="${homeReviews != null and !#lists.isEmpty(homeReviews)}">
+				<div class="landing-review-card" th:each="rv : ${homeReviews}"
+				     th:with="disp=${rv.user != null and rv.user.fullName != null and !#strings.isEmpty(rv.user.fullName) ? rv.user.fullName : (rv.user != null ? rv.user.username : '?')}">
+					<div class="landing-review-card__user">
+						<div class="landing-avatar" th:text="${#strings.toUpperCase(#strings.substring(disp,0,1))}">A</div>
+						<div>
+							<strong th:text="${disp}">Khách hàng</strong>
+							<div class="landing-stars" style="font-size:0.8rem;">
+								<th:block th:each="i : ${#numbers.sequence(1, 5)}">
+									<i th:class="${i <= rv.rating} ? 'bi bi-star-fill' : 'bi bi-star'"></i>
+								</th:block>
+							</div>
+						</div>
+					</div>
+					<p class="muted" style="margin:0;font-size:0.9rem;" th:text="${rv.comment != null ? rv.comment : 'Rất hài lòng với chuyến đi.'}">Nội dung</p>
+					<p class="muted" style="margin-top:0.5rem;font-size:0.78rem;" th:if="${rv.tour != null}">
+						Tour: <a th:href="@{/tours/{id}(id=${rv.tour.id})}" th:text="${rv.tour.name}">Tour</a>
+					</p>
+				</div>
+			</div>
+			<div class="card muted" th:if="${homeReviews == null or #lists.isEmpty(homeReviews)}">
+				Chưa có đánh giá nào. Sau khi hoàn thành tour, hãy để lại nhận xét tại trang chi tiết tour.
+			</div>
+		</section>
+	</main>
+
+	<div th:replace="~{fragments/nav :: footer}"></div>
+
+	<script th:inline="javascript">
+		(function () {
+			var root = document.getElementById('flash-countdown');
+			if (!root || !root.dataset.endMs) return;
+			var end = parseInt(root.dataset.endMs, 10);
+			function tick() {
+				var now = Date.now();
+				var left = Math.max(0, end - now);
+				var s = Math.floor(left / 1000);
+				var h = Math.floor(s / 3600);
+				var m = Math.floor((s % 3600) / 60);
+				var sec = s % 60;
+				var eh = document.getElementById('cd-hours');
+				var em = document.getElementById('cd-mins');
+				var es = document.getElementById('cd-secs');
+				if (eh) eh.textContent = String(h).padStart(2, '0');
+				if (em) em.textContent = String(m).padStart(2, '0');
+				if (es) es.textContent = String(sec).padStart(2, '0');
+				if (left <= 0) return;
+				setTimeout(tick, 1000);
+			}
+			tick();
+		})();
+
+		(function () {
+			var nodes = document.querySelectorAll('.reveal');
+			if (!('IntersectionObserver' in window)) {
+				nodes.forEach(function (n) { n.classList.add('is-visible'); });
+				return;
+			}
+			var io = new IntersectionObserver(function (entries) {
+				entries.forEach(function (e) {
+					if (e.isIntersecting) {
+						e.target.classList.add('is-visible');
+						io.unobserve(e.target);
+					}
+				});
+			}, { threshold: 0.12 });
+			nodes.forEach(function (n) { io.observe(n); });
+		})();
+	</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Admin - Reports</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main>
+		<p><a th:href="@{/admin}">← Quay lai admin</a></p>
+		<h1>Dashboard thong ke</h1>
+		<div class="grid grid-3">
+			<div class="card"><h3>Tong booking</h3><p class="price" th:text="${totalBookings}">0</p></div>
+			<div class="card"><h3>Confirmed</h3><p class="price" th:text="${confirmed}">0</p></div>
+			<div class="card"><h3>Completed</h3><p class="price" th:text="${completed}">0</p></div>
+			<div class="card"><h3>Cancelled</h3><p class="price" th:text="${cancelled}">0</p></div>
+			<div class="card"><h3>Tong user</h3><p class="price" th:text="${totalUsers}">0</p></div>
+			<div class="card"><h3>Tong tour</h3><p class="price" th:text="${totalTours}">0</p></div>
+		</div>
+		<div class="card">
+			<h3>Doanh thu uoc tinh</h3>
+			<p class="price" th:text="${#numbers.formatDecimal(totalRevenue, 0, 'POINT', 0, 'COMMA')} + ' VNĐ'">0 VNĐ</p>
+			<p class="muted">Tinh tu booking CONFIRMED va COMPLETED.</p>
+		</div>
+		<div class="card">
+			<h3>Top tour duoc dat nhieu nhat</h3>
+			<table th:if="${topTours != null and !topTours.isEmpty()}">
+				<tr><th>Tour</th><th>So luot dat</th></tr>
+				<tr th:each="e : ${topTours}">
+					<td th:text="${e.key}">Tour A</td>
+					<td th:text="${e.value}">0</td>
+				</tr>
+			</table>
+			<div class="muted" th:if="${topTours == null or topTours.isEmpty()}">Chua co du lieu de thong ke.</div>
+		</div>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>

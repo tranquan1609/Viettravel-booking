@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Xac thuc email</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main>
+		<h1>Nhap ma xac thuc</h1>
+		<p class="alert alert-success" th:if="${param.resent != null}">Da gui lai ma moi ve email. Kiem tra hop thu (ca spam).</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'missing'}">Vui long nhap email va ma.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'badcode'}">Ma khong dung. Thu lai hoac <a th:href="@{/auth/resend-verification}">gui lai ma</a>.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'expired'}">Ma da het han. <a th:href="@{/auth/resend-verification}">Gui lai ma</a>.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'notpending'}">Email khong co tai khoan cho xac thuc hoac da duoc kich hoat.</p>
+		<p class="muted">Ma gom <strong>6 chu so</strong>, co hieu luc 30 phut, gui toi email ban da dang ky.</p>
+		<form class="card" method="post" th:action="@{/auth/register/confirm}">
+			<label>Email da dang ky</label>
+			<input type="email" name="email" required autocomplete="email" th:value="${pendingEmail}"/>
+			<label>Ma xac thuc</label>
+			<input type="text" name="code" required maxlength="6" pattern="[0-9]{6}" inputmode="numeric" placeholder="000000" autocomplete="one-time-code"/>
+			<button type="submit">Hoan tat dang ky</button>
+		</form>
+		<p class="muted"><a th:href="@{/auth/register}">Quay lai buoc 1</a> &nbsp;|&nbsp; <a th:href="@{/auth/resend-verification}">Gui lai ma</a> &nbsp;|&nbsp; <a th:href="@{/auth/login}">Dang nhap</a></p>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Liên hệ</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main>
+		<h1>Liên hệ</h1>
+		<div class="grid grid-2">
+			<div class="card">
+				<h2>Văn phòng</h2>
+				<p class="muted" style="margin-top:0;">
+					<i class="bi bi-geo-alt-fill" style="color:var(--primary);"></i>
+					123 Đường Du lịch, Quận 1, TP. Hồ Chí Minh
+				</p>
+				<p class="muted">
+					<i class="bi bi-telephone-fill" style="color:var(--secondary-accent);"></i>
+					Hotline: <a href="tel:19001234"><strong>1900 1234</strong></a> (8:00–22:00)
+				</p>
+				<p class="muted">
+					<i class="bi bi-envelope-fill" style="color:var(--primary);"></i>
+					<a href="mailto:hotro@viettravel.demo">hotro@viettravel.demo</a>
+				</p>
+			</div>
+			<div class="card">
+				<h2>Gửi tin nhắn</h2>
+				<p class="muted" style="margin-top:0;">Biểu mẫu demo — trong dự án thật có thể nối tới email hoặc ticket.</p>
+				<label>Họ tên</label>
+				<input type="text" placeholder="Nguyễn Văn A"/>
+				<label>Email</label>
+				<input type="email" placeholder="email@example.com"/>
+				<label>Nội dung</label>
+				<textarea placeholder="Bạn cần tư vấn tour..."></textarea>
+				<button type="button" class="btn" disabled>Gửi (demo)</button>
+			</div>
+		</div>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>

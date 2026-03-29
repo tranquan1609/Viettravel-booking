@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Đăng nhập</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main>
+		<h1>Dang nhap he thong</h1>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == '1'}">Thong tin dang nhap khong dung.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'unverified'}">
+			Tai khoan chua nhap ma xac thuc.
+			<a th:href="@{/auth/register/confirm}">Nhap ma</a> hoac
+			<a th:href="@{/auth/resend-verification}">gui lai ma</a>.
+		</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'locked'}">Tai khoan da bi khoa.</p>
+		<p class="alert alert-success" th:if="${param.registered != null and param.registered[0] == '1'}">Dang ky thanh cong. Ban co the dang nhap.</p>
+		<p class="alert alert-success" th:if="${param.logout != null}">Ban da dang xuat.</p>
+		<p class="alert alert-info" th:if="${param.needLogin != null}">Vui long dang nhap de tiep tuc.</p>
+		<form class="card" method="post" th:action="@{/auth/login}">
+			<label>Username</label>
+			<input type="text" name="username" required/>
+			<label>Mat khau</label>
+			<input type="password" name="password" required/>
+			<button type="submit">Dang nhap</button>
+		</form>
+		<p class="muted">Chua co tai khoan? <a th:href="@{/auth/register}">Dang ky ngay</a>.</p>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>

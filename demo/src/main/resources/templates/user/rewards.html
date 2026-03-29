@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Doi qua</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main>
+		<h1>Doi qua bang diem</h1>
+		<p class="price" th:text="${'Diem hien tai: ' + (me != null ? me.points : 0)}">Diem: 0</p>
+		<p class="alert alert-success" th:if="${param.redeemed != null}">Doi qua thanh cong.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'gift'}">Qua khong hop le hoac da het hang.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'points'}">Ban khong du diem de doi qua nay.</p>
+
+		<div class="grid grid-2" th:if="${!#lists.isEmpty(gifts)}">
+			<div class="card" th:each="g : ${gifts}">
+				<h3 th:text="${g.name}">Gift</h3>
+				<p class="muted" th:text="${g.description}">description</p>
+				<p>Can: <strong th:text="${g.pointsCost} + ' diem'">0 diem</strong></p>
+				<p>Ton kho: <strong th:text="${g.stock}">0</strong></p>
+				<form method="post" th:action="@{/me/rewards/redeem}">
+					<input type="hidden" name="giftId" th:value="${g.id}"/>
+					<label>Ghi chu giao qua</label>
+					<input type="text" name="deliveryNote" placeholder="Dia chi/ghi chu"/>
+					<button type="submit">Doi qua nay</button>
+				</form>
+			</div>
+		</div>
+		<div class="card muted" th:if="${#lists.isEmpty(gifts)}">Chua co qua dang mo doi.</div>
+
+		<div class="card" th:if="${redemptions != null and !#lists.isEmpty(redemptions)}">
+			<h3>Lich su doi qua</h3>
+			<table>
+				<tr><th>ID</th><th>Qua</th><th>Diem</th><th>Trang thai</th></tr>
+				<tr th:each="r : ${redemptions}">
+					<td th:text="${r.id}">1</td>
+					<td th:text="${r.gift != null ? r.gift.name : '-'}">Gift</td>
+					<td th:text="${r.pointsSpent}">0</td>
+					<td th:text="${r.status}">PENDING</td>
+				</tr>
+			</table>
+		</div>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>

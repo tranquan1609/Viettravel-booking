@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Danh sách tour</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main>
+		<h1>Danh sách tour đang mở bán</h1>
+		<form class="card" method="get" th:action="@{/tours}">
+			<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'priceRange'}">
+				Khoảng giá không hợp lệ (giá tối thiểu phải nhỏ hơn hoặc bằng giá tối đa).
+			</p>
+			<div class="grid grid-2">
+				<div>
+					<label>Tìm theo tên / điểm đến</label>
+					<input type="search" name="keyword" th:value="${keyword}" placeholder="Ví dụ: Đà Nẵng, Hạ Long..."/>
+				</div>
+				<div>
+					<label>Phạm vi</label>
+					<select name="scope">
+						<option value="" th:selected="${scope == null or #strings.isEmpty(scope)}">Tất cả</option>
+						<option value="domestic" th:selected="${scope == 'domestic'}">Tour trong nước</option>
+						<option value="international" th:selected="${scope == 'international'}">Tour quốc tế</option>
+					</select>
+				</div>
+			</div>
+			<label>Danh mục</label>
+			<select name="category">
+				<option value="" th:selected="${category == null}">— Tất cả danh mục —</option>
+				<option th:each="c : ${tourCategories}"
+				        th:value="${c.name()}"
+				        th:selected="${category != null and category.name() == c.name()}"
+				        th:text="${c.emoji + ' ' + c.displayName}">
+					Danh mục
+				</option>
+			</select>
+			<label>Địa điểm</label>
+			<select name="locationId">
+				<option value="0" th:selected="${locationId == null}">— Tất cả địa điểm —</option>
+				<option th:each="loc : ${locations}" th:value="${loc.id}"
+				        th:selected="${locationId != null and locationId == loc.id}"
+				        th:text="${loc.name}">Địa điểm</option>
+			</select>
+			<div class="grid grid-2">
+				<div>
+					<label>Ngày đi (có chỗ trống)</label>
+					<input type="date" name="departDate" th:value="${departDate}"/>
+				</div>
+				<div>
+					<label>Số người (tối thiểu chỗ còn)</label>
+					<input type="number" name="partySize" min="1" max="50" th:value="${partySize}" placeholder="Để trống nếu không lọc"/>
+				</div>
+			</div>
+			<div class="grid grid-2">
+				<div>
+					<label>Giá tối thiểu</label>
+					<input type="number" name="minPrice" min="0" step="1000" th:value="${minPrice}"/>
+				</div>
+				<div>
+					<label>Giá tối đa</label>
+					<input type="number" name="maxPrice" min="0" step="1000" th:value="${maxPrice}"/>
+				</div>
+			</div>
+			<label>Số tour mỗi trang</label>
+			<select name="size">
+				<option value="6" th:selected="${size == 6}">6</option>
+				<option value="12" th:selected="${size == 12}">12</option>
+				<option value="18" th:selected="${size == 18}">18</option>
+			</select>
+			<input type="hidden" name="page" value="1"/>
+			<div class="actions">
+				<button type="submit"><i class="bi bi-funnel"></i> Áp dụng bộ lọc</button>
+				<a class="btn btn-secondary" th:href="@{/tours}">Xóa bộ lọc</a>
+			</div>
+		</form>
+
+		<div class="card muted" th:if="${totalItems != null}">
+			<i class="bi bi-collection"></i>
+			<span th:text="${'Tổng số tour phù hợp: ' + totalItems}">0</span>
+		</div>
+
+		<div th:if="${#lists.isEmpty(tours)}" class="card" style="text-align:center;padding:2rem;">
+			<p style="font-size:2rem;margin:0;">🧭</p>
+			<p class="muted" style="margin-top:0.75rem;">Chưa có tour phù hợp bộ lọc hiện tại. Thử đổi điểm đến hoặc ngày đi.</p>
+			<a class="btn" th:href="@{/tours}" style="margin-top:0.5rem;">Xem tất cả tour</a>
+		</div>
+
+		<div class="landing-tour-grid tours-grid" th:unless="${#lists.isEmpty(tours)}">
+			<div class="landing-tour-card tour-card" th:each="t : ${tours}">
+				<a th:href="@{/tours/{id}(id=${t.id})}" class="landing-tour-card__link tour-card__link">
+					<div class="landing-tour-card__img">
+						<img th:src="${(t.coverImage != null and !#strings.isEmpty(t.coverImage)) ? t.coverImage : 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=800&q=80'}"
+						     th:alt="${t.name}" loading="lazy"/>
+					</div>
+					<div class="landing-tour-card__body tour-card__body">
+						<div class="tour-card__badges">
+						<span class="pill" th:text="${t.location != null ? t.location.name : 'Đang cập nhật'}">Địa điểm</span>
+						<span class="pill tour-pill--availability"
+						      th:classappend="${remainingSlotsByTour[t.id] != null and remainingSlotsByTour[t.id] > 0} ? ' tour-pill--available' : ' tour-pill--soldout'"
+						      th:text="${remainingSlotsByTour[t.id] != null and remainingSlotsByTour[t.id] > 0 ? 'Con cho (' + remainingSlotsByTour[t.id] + ')' : 'Het cho'}">
+							Con cho
+						</span>
+						</div>
+						<h3 th:text="${t.name}">Tên tour</h3>
+						<p class="price price--hot tour-card__price" th:text="${#numbers.formatDecimal(t.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</p>
+					</div>
+				</a>
+				<div class="actions tour-card__actions">
+					<a class="btn btn-secondary tour-card__action" th:href="@{/tours/{id}/preview(id=${t.id})}">Xem trước</a>
+					<a class="btn btn-secondary tour-card__action" th:href="@{/tours/{id}/gallery(id=${t.id})}">Gallery</a>
+					<a class="btn tour-card__action" th:href="@{/booking/tour/{id}(id=${t.id})}">Đặt tour</a>
+				</div>
+			</div>
+		</div>
+
+		<div class="card" th:if="${totalPages != null and totalPages > 1}">
+			<p class="muted" th:text="${'Trang ' + page + ' / ' + totalPages}">Trang</p>
+			<div class="actions">
+				<a class="btn btn-secondary"
+				   th:if="${hasPrev}"
+				   th:href="@{/tours(keyword=${keyword},scope=${scope},category=${category},locationId=${locationId},departDate=${departDate},partySize=${partySize},minPrice=${minPrice},maxPrice=${maxPrice},size=${size},page=${prevPage})}">
+					Trang trước
+				</a>
+				<a class="btn"
+				   th:if="${hasNext}"
+				   th:href="@{/tours(keyword=${keyword},scope=${scope},category=${category},locationId=${locationId},departDate=${departDate},partySize=${partySize},minPrice=${minPrice},maxPrice=${maxPrice},size=${size},page=${nextPage})}">
+					Trang sau
+				</a>
+			</div>
+		</div>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>

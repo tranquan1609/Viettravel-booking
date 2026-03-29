@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Pass ve</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main>
+		<p><a th:href="@{/me/bookings/{id}(id=${booking.id})}">← Quay lai chi tiet don</a></p>
+		<h1>Pass ve booking #<span th:text="${booking.id}">0</span></h1>
+		<p class="muted" th:if="${booking.partySize > 1}">Don co <strong th:text="${booking.partySize}">0</strong> ve. Ban co the chi dang ban mot phan — he thong se tach thanh don moi cho phan ban.</p>
+		<p class="alert alert-success" th:if="${param.listed != null}">Da dang ban len khu pass ve.</p>
+		<p class="alert alert-success" th:if="${param.unlisted != null}">Da go tin dang ban.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'price'}">Gia khong hop le.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'owner'}">Ban khong so huu don nay.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'status'}">Chi don CONFIRMED moi duoc dang ban.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'past'}">Lich tour da qua, khong the dang ban.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'already'}">Don nay da co tin dang ban.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'max'}">Gia vuot qua 70% so voi phan tien tuong ung so ve chon.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'none'}">Khong co tin dang ban de go.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'qty'}">So ve pass khong hop le.</p>
+
+		<div class="card">
+			<p>So ve (booking): <strong th:text="${booking.partySize}">1</strong></p>
+			<p>Ma pass: <strong th:text="${ticketPass.passCode}">PASS-XXXX</strong></p>
+			<p>Trang thai pass: <strong th:text="${ticketPass.status}">ACTIVE</strong></p>
+			<p>Chu so huu hien tai: <strong th:text="${ticketPass.owner != null ? ticketPass.owner.username : '-'}">owner</strong></p>
+		</div>
+
+		<div class="card" th:if="${activeListing != null}">
+			<h3>Tin dang ban tren khu pass ve</h3>
+			<p>Gia: <strong th:text="${#numbers.formatDecimal(activeListing.listPrice, 0, 'POINT', 0, 'COMMA') + ' VND'}">0</strong></p>
+			<p><a class="btn btn-secondary" th:href="@{/pass-market/{id}(id=${activeListing.id})}">Xem tin tren khu pass ve</a></p>
+			<form method="post" th:action="@{/me/bookings/{id}/ticket/unlist(id=${booking.id})}">
+				<button type="submit" class="btn btn-danger">Go tin dang ban</button>
+			</form>
+		</div>
+
+		<div class="card" th:if="${activeListing == null and booking.status.name() == 'CONFIRMED'}">
+			<h3>Dang ban len khu pass ve</h3>
+			<p class="muted">Gia niem yet toi da = 70% × (tiền da tra cho don × <em>so ve chon</em> / tong so ve).</p>
+			<table class="muted" th:if="${passPriceCeilingRows != null and booking.partySize > 1}" style="margin:0.5rem 0;">
+				<tr><th>So ve dang ban</th><th>Gia toi da (70%)</th></tr>
+				<tr th:each="row : ${passPriceCeilingRows}">
+					<td th:text="${row.quantity}">1</td>
+					<td th:text="${#numbers.formatDecimal(row.maxPrice, 0, 'POINT', 0, 'COMMA') + ' VND'}">0</td>
+				</tr>
+			</table>
+			<p class="muted" th:if="${booking.partySize == 1}">
+				Gia toi da cho ca don: <strong th:text="${#numbers.formatDecimal(maxPassPrice, 0, 'POINT', 0, 'COMMA') + ' VND'}">0</strong>
+				(tuong ung <span th:text="${#numbers.formatDecimal(booking.finalPrice, 0, 'POINT', 0, 'COMMA') + ' VND'}">0</span> da tra).
+			</p>
+			<p class="muted">Nguoi mua thanh toan bang vi noi bo; tien se vao vi ban sau khi ban thanh cong.</p>
+			<form method="post" th:action="@{/me/bookings/{id}/ticket/list(id=${booking.id})}">
+				<th:block th:if="${booking.partySize > 1}">
+					<label>So ve muon dang ban</label>
+					<select name="passQuantity" required>
+						<option th:each="row : ${passPriceCeilingRows}"
+						        th:value="${row.quantity}"
+						        th:text="|${row.quantity} ve (toi da ${#numbers.formatDecimal(row.maxPrice, 0, 'POINT', 0, 'COMMA')} VND)|">1</option>
+					</select>
+				</th:block>
+				<input type="hidden" name="passQuantity" value="1" th:if="${booking.partySize == 1}"/>
+				<label>Gia ban (VND)</label>
+				<input type="text" name="listPrice" placeholder="vd: 3500000" required/>
+				<button type="submit">Dang ban</button>
+			</form>
+		</div>
+
+		<p class="muted" th:if="${activeListing == null and booking.status.name() != 'CONFIRMED'}">Chi don CONFIRMED moi co the dang ban lai tren khu pass ve.</p>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>

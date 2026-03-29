@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Admin — Lịch</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main>
+		<p><a th:href="@{/admin}">← Quay lai admin</a></p>
+		<h1>Quan ly lich khoi hanh</h1>
+		<p class="alert alert-success" th:if="${param.created != null}">Da tao lich khoi hanh moi.</p>
+		<p class="alert alert-success" th:if="${param.updated != null}">Da cap nhat lich khoi hanh.</p>
+		<p class="alert alert-success" th:if="${param.deleted != null}">Da xoa lich khoi hanh.</p>
+		<p class="alert alert-info" th:if="${param.error != null}">Thong tin lich khong hop le.</p>
+		<form class="card" method="post" th:action="@{/admin/schedules}">
+			<h3>Them lich moi</h3>
+			<label>Tour</label>
+			<select name="tourId" required>
+				<option value="">-- Chon tour --</option>
+				<option th:each="t : ${tours}"
+						th:value="${t.id}"
+						th:text="${t.name + ' (ID: ' + t.id + ')'}">
+					Tour
+				</option>
+			</select>
+			<label>Ngay bat dau</label>
+			<input type="date" name="startDate" required/>
+			<label>Ngay ket thuc</label>
+			<input type="date" name="endDate" required/>
+			<label>So cho</label>
+			<input type="number" name="slots" placeholder="20" min="0" required/>
+			<label>Ghi chu</label>
+			<textarea name="note" placeholder="Ghi chu them"></textarea>
+			<button type="submit">Luu lich</button>
+		</form>
+		<table class="card" th:if="${!#lists.isEmpty(schedules)}">
+			<tr><th>ID</th><th>Tour</th><th>Ngay bat dau</th><th>Ngay ket thuc</th><th>So cho</th><th>Thao tac</th></tr>
+			<tr th:each="s : ${schedules}">
+				<td th:text="${s.id}">1</td>
+				<td th:text="${s.tour != null ? s.tour.name : '—'}">—</td>
+				<td th:text="${s.startDate}">—</td>
+				<td th:text="${s.endDate}">—</td>
+				<td th:text="${s.slots}">0</td>
+				<td>
+					<form method="post" th:action="@{/admin/schedules/{id}/update(id=${s.id})}">
+						<select name="tourId" style="margin-bottom:.35rem;" required>
+							<option th:each="t : ${tours}"
+									th:value="${t.id}"
+									th:selected="${s.tour != null and s.tour.id == t.id}"
+									th:text="${t.name + ' (ID: ' + t.id + ')'}">
+								Tour
+							</option>
+						</select>
+						<input type="date" name="startDate" th:value="${s.startDate}" style="margin-bottom:.35rem;"/>
+						<input type="date" name="endDate" th:value="${s.endDate}" style="margin-bottom:.35rem;"/>
+						<input type="number" name="slots" th:value="${s.slots}" min="0" style="margin-bottom:.35rem;"/>
+						<input type="text" name="note" th:value="${s.note}" style="margin-bottom:.35rem;"/>
+						<button type="submit" class="btn btn-secondary" style="margin-top:.35rem;">Cap nhat</button>
+					</form>
+					<form method="post" th:action="@{/admin/schedules/{id}/delete(id=${s.id})}">
+						<button type="submit" class="btn btn-danger" style="margin-top:.35rem;">Xoa</button>
+					</form>
+				</td>
+			</tr>
+		</table>
+		<div class="card muted" th:if="${#lists.isEmpty(schedules)}">Chua co lich khoi hanh nao.</div>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>

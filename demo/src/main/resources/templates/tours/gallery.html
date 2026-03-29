@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Gallery</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main>
+		<p><a th:href="@{/tours/{id}(id=${tour.id})}">← Quay lai chi tiet tour</a></p>
+		<h1>Thu vien anh - <span th:text="${tour.name}">Tour</span></h1>
+		<div class="card" th:if="${tour.coverImage != null and !tour.coverImage.isEmpty()}">
+			<p class="muted">Anh bia tour</p>
+			<p><a th:href="${tour.coverImage}" target="_blank" th:text="${tour.coverImage}">url</a></p>
+		</div>
+		<div class="card muted" th:if="${tour.gallery == null or tour.gallery.isEmpty()}">Tour chua co anh bo suu tap.</div>
+		<div class="card" th:each="img : ${tour.gallery}">
+			<p><a th:href="${img.imageUrl}" target="_blank" th:text="${img.imageUrl}">url</a></p>
+		</div>
+		<th:block th:if="${tour.location != null}">
+			<div class="card muted" th:if="${tour.location.gallery == null or tour.location.gallery.isEmpty()}">
+				Dia diem nay chua co bo anh rieng.
+			</div>
+			<div class="card" th:each="img : ${tour.location.gallery}">
+				<p><span class="muted">Anh dia diem: </span><a th:href="${img.imageUrl}" target="_blank" th:text="${img.imageUrl}">url</a></p>
+			</div>
+		</th:block>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>

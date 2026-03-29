@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Gui lai ma xac thuc</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main>
+		<h1>Gui lai ma xac thuc</h1>
+		<p class="alert alert-info" th:if="${param.expired != null}">Ma cu da het han. Nhap email da dang ky de nhan ma moi (6 so).</p>
+		<p class="alert alert-success" th:if="${param.sent != null}">
+			Neu email ton tai va tai khoan chua kich hoat, he thong da gui lai ma. Kiem tra ca thu muc spam, roi
+			<a th:href="@{/auth/register/confirm}">nhap ma</a>.
+		</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'missing'}">Vui long nhap email.</p>
+		<form class="card" method="post" th:action="@{/auth/resend-verification}">
+			<label>Email da dang ky</label>
+			<input type="email" name="email" required autocomplete="email"/>
+			<button type="submit">Gui lai ma</button>
+		</form>
+		<p class="muted"><a th:href="@{/auth/register/confirm}">Nhap ma xac thuc</a> &nbsp;|&nbsp; <a th:href="@{/auth/login}">Tro ve dang nhap</a></p>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Xem truoc dia diem</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+	<script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main class="main--wide tour-preview-page">
+		<p><a th:href="@{/tours/{id}(id=${tour.id})}">← Quay lai chi tiet tour</a></p>
+		<h1>Xem truoc dia diem den - <span th:text="${tour.name}">Tour</span></h1>
+		<p class="muted">Trang nay cho phep xem nhanh anh cover va mo hinh 3D truoc khi dat.</p>
+
+		<div class="card tour-preview-cover-card" th:if="${tour.coverImage != null and !tour.coverImage.isBlank()}">
+			<h3>Anh cover</h3>
+			<img class="tour-preview-cover" th:src="${tour.coverImage}" alt="cover"/>
+		</div>
+
+		<div class="card">
+			<h3>Mo hinh 3D diem den</h3>
+			<div th:if="${sketchfabEmbedUrl != null}">
+				<iframe class="tour-model-viewer"
+				        th:src="${sketchfabEmbedUrl}"
+				        title="Sketchfab 3D preview"
+				        frameborder="0"
+				        allow="autoplay; fullscreen; xr-spatial-tracking"
+				        allowfullscreen
+				        mozallowfullscreen="true"
+				        webkitallowfullscreen="true">
+				</iframe>
+				<p class="muted" style="margin-top:.5rem;">Dang hien thi tu Sketchfab Embed. Keo de xoay, cuon de zoom.</p>
+			</div>
+			<div th:if="${tour.model3dUrl != null and !tour.model3dUrl.isBlank()}">
+				<model-viewer class="tour-model-viewer"
+				              th:if="${sketchfabEmbedUrl == null}"
+				              th:src="${tour.model3dUrl}"
+				              th:attr="poster=${tour.model3dPoster}"
+				              alt="Mo hinh 3D diem den"
+				              camera-controls
+				              auto-rotate
+				              shadow-intensity="1"
+				              exposure="1"
+				              touch-action="pan-y">
+				</model-viewer>
+				<p class="muted" th:if="${sketchfabEmbedUrl == null}" style="margin-top:.5rem;">Keo de xoay, cuon de zoom. Co the dung tren mobile va desktop.</p>
+			</div>
+			<div th:if="${tour.model3dUrl == null or tour.model3dUrl.isBlank()}" class="muted">
+				Tour nay chua co model 3D. Vao quan tri tour de tai file .glb/.gltf tu may hoac dán URL.
+			</div>
+		</div>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>

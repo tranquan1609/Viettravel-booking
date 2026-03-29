@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Dashboard tong hop</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main>
+		<h1>Dashboard tong hop</h1>
+		<p class="muted">Thong ke nhanh, chuc nang chinh va du lieu chi tiet.</p>
+
+		<section class="admin-section">
+			<h2>Thong ke nhanh</h2>
+			<div class="admin-kpi-grid">
+				<div class="card admin-kpi admin-kpi-primary">
+					<div class="admin-kpi-label"><i class="bi bi-box-seam"></i> Tong booking</div>
+					<div class="price" th:text="${totalBookings}">0</div>
+				</div>
+				<div class="card admin-kpi admin-kpi-success">
+					<div class="admin-kpi-label"><i class="bi bi-check2-circle"></i> Confirmed</div>
+					<div class="price" th:text="${confirmed}">0</div>
+				</div>
+				<div class="card admin-kpi admin-kpi-info">
+					<div class="admin-kpi-label"><i class="bi bi-stars"></i> Completed</div>
+					<div class="price" th:text="${completed}">0</div>
+				</div>
+				<div class="card admin-kpi admin-kpi-danger">
+					<div class="admin-kpi-label"><i class="bi bi-x-circle"></i> Cancelled</div>
+					<div class="price" th:text="${cancelled}">0</div>
+				</div>
+				<div class="card admin-kpi admin-kpi-warning">
+					<div class="admin-kpi-label"><i class="bi bi-people"></i> Tong user</div>
+					<div class="price" th:text="${totalUsers}">0</div>
+				</div>
+				<div class="card admin-kpi admin-kpi-neutral">
+					<div class="admin-kpi-label"><i class="bi bi-briefcase"></i> Tong tour</div>
+					<div class="price" th:text="${totalTours}">0</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="admin-section">
+			<h2>Chuc nang chinh</h2>
+			<div class="grid grid-3">
+				<div class="card admin-action-card">
+					<h3><i class="bi bi-geo-alt"></i> Dia diem</h3>
+					<p class="muted">Tao va cap nhat noi den cho cac tour.</p>
+					<a class="btn" th:href="@{/admin/locations}">Mo quan ly dia diem</a>
+				</div>
+				<div class="card admin-action-card">
+					<h3><i class="bi bi-map"></i> Tour</h3>
+					<p class="muted">Quan ly thong tin tour, gia ban va trang thai.</p>
+					<a class="btn" th:href="@{/admin/tours}">Mo quan ly tour</a>
+				</div>
+				<div class="card admin-action-card">
+					<h3><i class="bi bi-calendar-event"></i> Lich khoi hanh</h3>
+					<p class="muted">Cap nhat ngay di, ngay ve va so cho cua tung tour.</p>
+					<a class="btn" th:href="@{/admin/schedules}">Mo quan ly lich</a>
+				</div>
+				<div class="card admin-action-card">
+					<h3><i class="bi bi-receipt"></i> Booking</h3>
+					<p class="muted">Theo doi va cap nhat trang thai toan bo don dat tour.</p>
+					<a class="btn" th:href="@{/admin/bookings}">Mo quan ly booking</a>
+				</div>
+				<div class="card admin-action-card">
+					<h3><i class="bi bi-megaphone"></i> Khuyen mai</h3>
+					<p class="muted">Tao va dieu chinh ma giam gia theo dieu kien su dung.</p>
+					<a class="btn" th:href="@{/admin/promotions}">Mo quan ly khuyen mai</a>
+				</div>
+				<div class="card admin-action-card">
+					<h3><i class="bi bi-gift"></i> Doi qua</h3>
+					<p class="muted">Duyet yeu cau doi qua va cap nhat trang thai giao qua.</p>
+					<a class="btn" th:href="@{/admin/rewards}">Mo quan ly doi qua</a>
+				</div>
+			</div>
+		</section>
+
+		<section class="admin-section" id="du-lieu-chi-tiet">
+			<h2>Du lieu chi tiet</h2>
+			<div class="grid grid-2">
+				<div class="card">
+					<h3><i class="bi bi-currency-dollar"></i> Doanh thu</h3>
+					<p class="price" th:text="${#numbers.formatDecimal(totalRevenue, 0, 'POINT', 0, 'COMMA')} + ' VNĐ'">0 VNĐ</p>
+					<p class="muted">Tinh tu booking CONFIRMED va COMPLETED.</p>
+					<canvas id="bookingStatusChart" height="140"></canvas>
+				</div>
+				<div class="card">
+					<h3><i class="bi bi-trophy"></i> Top tour duoc dat nhieu nhat</h3>
+					<table th:if="${topTours != null and !topTours.isEmpty()}">
+						<tr><th>Tour</th><th>So luot dat</th></tr>
+						<tr th:each="e : ${topTours}">
+							<td th:text="${e.key}">Tour A</td>
+							<td th:text="${e.value}">0</td>
+						</tr>
+					</table>
+					<div class="muted" th:if="${topTours == null or topTours.isEmpty()}">Chua co du lieu de thong ke.</div>
+				</div>
+			</div>
+			<div class="card">
+				<h3><i class="bi bi-clock-history"></i> Booking gan day</h3>
+				<table th:if="${recentBookings != null and !recentBookings.isEmpty()}">
+					<tr>
+						<th>Ma</th>
+						<th>Khach hang</th>
+						<th>Tour</th>
+						<th>Trang thai</th>
+						<th>Ngay tao</th>
+						<th>Thanh tien</th>
+					</tr>
+					<tr th:each="b : ${recentBookings}">
+						<td th:text="${b.id}">1</td>
+						<td th:text="${b.user != null ? b.user.username : '-'}">user</td>
+						<td th:text="${b.schedule != null and b.schedule.tour != null ? b.schedule.tour.name : '-'}">tour</td>
+						<td>
+							<span class="status"
+							      th:classappend="${b.status.name() == 'COMPLETED' ? ' status-ok' : (b.status.name() == 'CANCELLED' ? ' status-bad' : ' status-warn')}"
+							      th:text="${b.status}">PENDING</span>
+						</td>
+						<td th:text="${#temporals.format(b.createdAt.atZone(T(java.time.ZoneId).systemDefault()), 'dd/MM/yyyy HH:mm')}">--</td>
+						<td th:text="${#numbers.formatDecimal(b.finalPrice, 0, 'POINT', 0, 'COMMA')} + ' VNĐ'">0 VNĐ</td>
+					</tr>
+				</table>
+				<div class="muted" th:if="${recentBookings == null or recentBookings.isEmpty()}">Chua co booking gan day.</div>
+			</div>
+		</section>
+		<script th:inline="javascript">
+			const confirmed = /*[[${confirmed}]]*/ 0;
+			const completed = /*[[${completed}]]*/ 0;
+			const cancelled = /*[[${cancelled}]]*/ 0;
+			const pending = /*[[${pending}]]*/ 0;
+			const ctx = document.getElementById('bookingStatusChart');
+			if (ctx) {
+				new Chart(ctx, {
+					type: 'bar',
+					data: {
+						labels: ['Pending', 'Confirmed', 'Completed', 'Cancelled'],
+						datasets: [{
+							label: 'So luong booking',
+							data: [pending, confirmed, completed, cancelled],
+							backgroundColor: ['#ff7a00', '#0d6efd', '#198754', '#dc3545'],
+							borderRadius: 8
+						}]
+					},
+					options: {
+						responsive: true,
+						plugins: { legend: { display: false } },
+						scales: {
+							y: { beginAtZero: true, ticks: { precision: 0 } }
+						}
+					}
+				});
+			}
+		</script>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>

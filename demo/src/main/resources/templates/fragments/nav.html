@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+	<header class="site-header" th:fragment="header">
+		<div class="nav-shell">
+			<a class="nav-brand" th:href="@{/}">
+				<i class="bi bi-airplane-fill" aria-hidden="true"></i>
+				VietTravel Booking
+			</a>
+			<nav class="nav-main" aria-label="Menu chính">
+				<a class="nav-link" th:href="@{/}">Trang chủ</a>
+				<a class="nav-link" th:href="@{/tours(scope='domestic')}">Tour trong nước</a>
+				<a class="nav-link" th:href="@{/tours(scope='international')}">Tour quốc tế</a>
+				<a class="nav-link" th:href="@{/promotions}">Khuyến mãi</a>
+				<a class="nav-link" th:href="@{/pass-market}">Khu pass vé</a>
+				<a class="nav-link" th:href="@{/contact}">Liên hệ</a>
+			</nav>
+			<div class="nav-aside">
+				<th:block th:if="${navUser == null}">
+					<a class="nav-btn nav-btn--ghost" th:href="@{/auth/login}">Đăng nhập</a>
+					<a class="nav-btn nav-btn--primary" th:href="@{/auth/register}">Đăng ký</a>
+				</th:block>
+
+				<details class="nav-dropdown" th:if="${navUser != null}">
+					<summary class="nav-dropdown__summary">
+						<span class="nav-avatar"
+						      th:text="${#strings.toUpperCase(#strings.substring(navUser.displayName, 0, 1))}">U</span>
+						<span th:text="${navUser.displayName}">Tài khoản</span>
+						<i class="bi bi-chevron-down" style="font-size:0.7rem;opacity:0.75;" aria-hidden="true"></i>
+					</summary>
+					<div class="nav-dropdown__panel" role="menu">
+						<a th:href="@{/me/profile}" role="menuitem">Hồ sơ</a>
+						<a th:href="@{/me/bookings}" role="menuitem">Đơn của tôi</a>
+						<a th:href="@{/me/rewards}" role="menuitem">Đổi quà</a>
+						<div class="nav-dropdown__sep" aria-hidden="true"></div>
+						<a th:href="@{/auth/logout}" role="menuitem">Đăng xuất</a>
+					</div>
+				</details>
+
+				<details class="nav-dropdown" th:if="${navUser != null and navUser.admin}">
+					<summary class="nav-dropdown__summary nav-dropdown__summary--admin">
+						<i class="bi bi-speedometer2" aria-hidden="true"></i> Quản lý
+						<i class="bi bi-chevron-down" style="font-size:0.7rem;opacity:0.75;" aria-hidden="true"></i>
+					</summary>
+					<div class="nav-dropdown__panel" role="menu">
+						<a th:href="@{/admin}" role="menuitem">Dashboard</a>
+						<a th:href="@{/admin/tours}" role="menuitem">Thêm / quản lý tour</a>
+						<a th:href="@{/admin/locations}" role="menuitem">Địa điểm</a>
+						<a th:href="@{/admin/schedules}" role="menuitem">Lịch khởi hành</a>
+						<div class="nav-dropdown__sep" aria-hidden="true"></div>
+						<a th:href="@{/admin/bookings}" role="menuitem">Quản lý đặt tour</a>
+						<a th:href="@{/admin/promotions}" role="menuitem">Khuyến mãi</a>
+						<a th:href="@{/admin/rewards}" role="menuitem">Đổi quà (admin)</a>
+						<a th:href="@{/admin/reports}" role="menuitem">Báo cáo</a>
+					</div>
+				</details>
+
+				<a class="nav-hotline" href="tel:19001234"><i class="bi bi-telephone-fill"></i> 1900 1234</a>
+			</div>
+		</div>
+	</header>
+
+	<footer class="site-footer" th:fragment="footer">
+		<div class="footer-grid">
+			<div class="footer-col">
+				<h4>VietTravel Booking</h4>
+				<p>Đặt tour du lịch trọn gói, uy tín và tiện lợi. Hỗ trợ 24/7, nhiều ưu đãi hấp dẫn.</p>
+				<div class="footer-social">
+					<a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+					<a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+					<a href="#" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+					<a href="#" aria-label="TikTok"><i class="bi bi-tiktok"></i></a>
+				</div>
+			</div>
+			<div class="footer-col">
+				<h4>Khám phá</h4>
+				<ul>
+					<li><a th:href="@{/tours}">Danh sách tour</a></li>
+					<li><a th:href="@{/tours(scope='domestic')}">Tour trong nước</a></li>
+					<li><a th:href="@{/tours(scope='international')}">Tour quốc tế</a></li>
+					<li><a th:href="@{/promotions}">Mã giảm giá</a></li>
+					<li><a th:href="@{/pass-market}">Khu pass vé</a></li>
+				</ul>
+			</div>
+			<div class="footer-col">
+				<h4>Tài khoản</h4>
+				<ul>
+					<li><a th:href="@{/me/profile}">Hồ sơ</a></li>
+					<li><a th:href="@{/me/bookings}">Đơn của tôi</a></li>
+					<li><a th:href="@{/me/rewards}">Đổi quà</a></li>
+					<li th:if="${navUser != null and navUser.admin}"><a th:href="@{/admin}">Quản trị</a></li>
+				</ul>
+			</div>
+			<div class="footer-col">
+				<h4>Nhận ưu đãi</h4>
+				<p>Nhập email để nhận tin khuyến mãi mỗi tuần.</p>
+				<form class="footer-newsletter" method="post" th:action="@{/newsletter}">
+					<input type="email" name="email" placeholder="email@example.com" required autocomplete="email"/>
+					<button type="submit" class="btn-accent">Đăng ký</button>
+				</form>
+				<p style="margin-top:0.75rem;">
+					<i class="bi bi-geo-alt"></i> TP. Hồ Chí Minh &nbsp;|&nbsp;
+					<a href="mailto:hotro@viettravel.demo">hotro@viettravel.demo</a>
+				</p>
+			</div>
+		</div>
+		<div class="footer-bottom">
+			&copy; <span th:text="${#dates.format(#dates.createNow(), 'yyyy')}">2025</span> VietTravel Booking. Đồ án J2EE / Spring Boot + Thymeleaf.
+		</div>
+	</footer>
+</body>
+</html>

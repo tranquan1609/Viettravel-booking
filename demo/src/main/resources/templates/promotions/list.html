@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Khuyến mãi</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main>
+		<h1>Mã khuyến mãi đang hiệu lực</h1>
+		<p class="muted">Nhập mã ở bước 2 khi đặt tour (áp dụng theo điều kiện từng mã).</p>
+
+		<div th:if="${#lists.isEmpty(promotions)}" class="card muted">
+			Hiện chưa có mã nào còn hạn. Quay lại sau hoặc liên hệ hotline <strong>1900 1234</strong>.
+		</div>
+
+		<div class="grid grid-2" th:if="${!#lists.isEmpty(promotions)}">
+			<div class="card" th:each="p : ${promotions}">
+				<div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;margin-bottom:0.5rem;">
+					<span class="pill" style="background:rgba(13,110,253,0.1);color:var(--primary);border-color:rgba(13,110,253,0.25);"
+					      th:text="${p.code}">CODE</span>
+					<span class="landing-badge landing-badge--hot" style="background:#fff3cd;color:#664d03;border:1px solid #ffecb5;">
+						<span th:if="${p.discountType.name() == 'PERCENT'}"
+						      th:text="${'-'+#numbers.formatDecimal(p.discountValue, 0, 'COMMA', 0, 'POINT')+'%'}">-20%</span>
+						<span th:if="${p.discountType.name() != 'PERCENT'}"
+						      th:text="${'-'+#numbers.formatDecimal(p.discountValue, 0, 'COMMA', 0, 'POINT')+' đ'}">-50k</span>
+					</span>
+				</div>
+				<p class="muted" style="margin:0.35rem 0;">
+					Hết hạn (UTC):
+					<strong th:text="${p.expiryDate}">—</strong>
+				</p>
+				<p class="muted" style="margin:0;font-size:0.88rem;" th:if="${p.appliesToAllTours}">
+					Áp dụng: <strong>tất cả tour</strong>
+				</p>
+				<p class="muted" style="margin:0;font-size:0.88rem;" th:unless="${p.appliesToAllTours}">
+					Áp dụng: <strong>tour được chọn trong admin</strong>
+				</p>
+				<a class="btn" style="margin-top:0.75rem;" th:href="@{/tours}">Chọn tour &amp; đặt ngay</a>
+			</div>
+		</div>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>

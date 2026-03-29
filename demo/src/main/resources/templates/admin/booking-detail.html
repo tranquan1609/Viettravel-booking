@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Admin - Booking Detail</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main>
+		<p><a th:href="@{/admin/bookings}">← Quay lai booking</a></p>
+		<h1>Booking #<span th:text="${booking.id}">0</span></h1>
+		<p class="alert alert-success" th:if="${param.updated != null}">Cap nhat trang thai thanh cong.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'reopen'}">Khong mo lai booking da huy.</p>
+
+		<div class="card">
+			<p>User: <strong th:text="${booking.user != null ? booking.user.username : '-'}">user</strong></p>
+			<p>Tour: <strong th:text="${(booking.schedule != null and booking.schedule.tour != null) ? booking.schedule.tour.name : '-'}">tour</strong></p>
+			<p>Party size: <strong th:text="${booking.partySize}">1</strong></p>
+			<p>Total: <strong th:text="${#numbers.formatDecimal(booking.totalPrice, 0, 'POINT', 0, 'COMMA')} + ' VNĐ'">0</strong></p>
+			<p>Discount: <strong th:text="${#numbers.formatDecimal(booking.discountAmount, 0, 'POINT', 0, 'COMMA')} + ' VNĐ'">0</strong></p>
+			<p>Final: <strong th:text="${#numbers.formatDecimal(booking.finalPrice, 0, 'POINT', 0, 'COMMA')} + ' VNĐ'">0</strong></p>
+			<p>Status hien tai: <strong th:text="${booking.status}">CONFIRMED</strong></p>
+			<p class="muted" th:text="${booking.contactNote}">note</p>
+		</div>
+
+		<form class="card" method="post" th:action="@{/admin/bookings/{id}/status(id=${booking.id})}">
+			<label>Cap nhat trang thai</label>
+			<select name="status">
+				<option th:each="s : ${statuses}" th:value="${s}" th:selected="${booking.status == s}" th:text="${s}">PENDING</option>
+			</select>
+			<button type="submit">Luu trang thai</button>
+		</form>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Admin - Promotions</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main>
+		<p><a th:href="@{/admin}">← Quay lai admin</a></p>
+		<h1>Quan ly khuyen mai</h1>
+		<p class="alert alert-success" th:if="${param.created != null}">Da tao ma khuyen mai.</p>
+		<p class="alert alert-success" th:if="${param.updated != null}">Da cap nhat ma khuyen mai.</p>
+		<p class="alert alert-success" th:if="${param.deleted != null}">Da xoa ma khuyen mai.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'duplicate'}">Ma khuyen mai da ton tai.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'inuse'}">Khong the xoa ma da duoc su dung trong booking.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'invalid'}">Thong tin khuyen mai khong hop le.</p>
+
+		<form class="card" method="post" th:action="@{/admin/promotions}">
+			<h3>Tao ma khuyen mai</h3>
+			<label>Code</label>
+			<input type="text" name="code" placeholder="TET2026" required/>
+			<label>Loai giam</label>
+			<select name="discountType">
+				<option th:each="t : ${discountTypes}" th:value="${t}" th:text="${t}">PERCENT</option>
+			</select>
+			<label>Gia tri giam</label>
+			<input type="number" name="discountValue" min="1" step="1" required/>
+			<label>Han su dung</label>
+			<input type="datetime-local" name="expiryDate" required/>
+			<label><input type="checkbox" name="active" style="width:auto; margin-right:.35rem;"/> Active</label>
+			<label><input type="checkbox" name="appliesToAllTours" style="width:auto; margin-right:.35rem;"/> Ap dung tat ca tour</label>
+			<label>Min order amount</label>
+			<input type="number" name="minOrderAmount" min="0" step="1000"/>
+			<label>Max discount amount</label>
+			<input type="number" name="maxDiscountAmount" min="0" step="1000"/>
+			<label>Max usages</label>
+			<input type="number" name="maxUsages" min="1"/>
+			<label>Tour IDs (chon nhieu neu khong ap dung tat ca)</label>
+			<select multiple name="tourIds">
+				<option th:each="tour : ${tours}" th:value="${tour.id}" th:text="${tour.id + ' - ' + tour.name}">1 - tour</option>
+			</select>
+			<button type="submit">Tao ma</button>
+		</form>
+
+		<table class="card" th:if="${!#lists.isEmpty(promotions)}">
+			<tr><th>Code</th><th>Loai</th><th>Gia tri</th><th>Han</th><th>Used</th><th>Thao tac</th></tr>
+			<tr th:each="p : ${promotions}">
+				<td th:text="${p.code}">CODE</td>
+				<td th:text="${p.discountType}">PERCENT</td>
+				<td th:text="${p.discountValue}">10</td>
+				<td th:text="${p.expiryDate}">date</td>
+				<td th:text="${p.usedCount + '/' + (p.maxUsages != null ? p.maxUsages : 'INF')}">0/INF</td>
+				<td>
+					<form method="post" th:action="@{/admin/promotions/{id}/update(id=${p.id})}">
+						<select name="discountType">
+							<option th:each="t : ${discountTypes}" th:value="${t}" th:selected="${p.discountType == t}" th:text="${t}">PERCENT</option>
+						</select>
+						<input type="number" name="discountValue" min="1" step="1" th:value="${p.discountValue}"/>
+						<input type="text" name="expiryDate" th:value="${p.expiryDate}" placeholder="2026-03-24T10:30:00Z"/>
+						<label><input type="checkbox" name="active" th:checked="${p.active}" style="width:auto; margin-right:.35rem;"/>Active</label>
+						<label><input type="checkbox" name="appliesToAllTours" th:checked="${p.appliesToAllTours}" style="width:auto; margin-right:.35rem;"/>All tours</label>
+						<input type="number" name="minOrderAmount" min="0" step="1000" th:value="${p.minOrderAmount}"/>
+						<input type="number" name="maxDiscountAmount" min="0" step="1000" th:value="${p.maxDiscountAmount}"/>
+						<input type="number" name="maxUsages" min="1" th:value="${p.maxUsages}"/>
+						<select multiple name="tourIds">
+							<option th:each="tour : ${tours}" th:value="${tour.id}" th:selected="${p.applicableTours.contains(tour)}" th:text="${tour.id + ' - ' + tour.name}">1 - tour</option>
+						</select>
+						<button type="submit" class="btn btn-secondary">Cap nhat</button>
+					</form>
+					<form method="post" th:action="@{/admin/promotions/{id}/delete(id=${p.id})}">
+						<button type="submit" class="btn btn-danger">Xoa</button>
+					</form>
+				</td>
+			</tr>
+		</table>
+		<div class="card muted" th:if="${#lists.isEmpty(promotions)}">Chua co ma khuyen mai.</div>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>

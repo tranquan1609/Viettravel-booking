@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Chi tiết đơn</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main>
+		<p><a th:href="@{/me/bookings}">← Quay lai danh sach don</a></p>
+		<h1>Chi tiet don #<span th:text="${booking.id}">0</span></h1>
+		<p class="alert alert-success" th:if="${param.cancelled != null}">Yeu cau huy don da duoc ghi nhan.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'completed'}">Don da hoan tat, khong the huy.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'ticketStatus'}">Chi co the tao pass cho don CONFIRMED hoac COMPLETED.</p>
+		<div class="card">
+			<p>Trang thai: <strong th:text="${booking.status}">-</strong></p>
+			<p th:if="${booking.schedule != null and booking.schedule.tour != null}">
+				Tour: <span th:text="${booking.schedule.tour.name}">-</span>
+			</p>
+			<p th:text="${'Thanh tien: ' + #numbers.formatDecimal(booking.finalPrice, 0, 'POINT', 0, 'COMMA') + ' VNĐ'}">-</p>
+		</div>
+		<form method="post" th:action="@{/me/bookings/{id}/cancel(id=${booking.id})}">
+			<button type="submit" class="btn btn-danger">Huy don</button>
+		</form>
+		<p>
+			<a class="btn btn-secondary" th:href="@{/me/bookings/{id}/ticket(id=${booking.id})}">Pass ve / Dang ban</a>
+		</p>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Thanh toán Momo</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body class="momo-page-bg">
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main class="momo-main">
+		<div class="container mt-5">
+			<div class="row justify-content-center align-items-center g-4">
+
+				<!-- QR LEFT (col-md-5) -->
+				<div class="col-md-5">
+					<div class="momo-bg text-center">
+						<h5 class="momo-qr-title mb-3">Quét mã QR để thanh toán</h5>
+
+						<div class="qr-wrapper"
+						     th:attr="data-confirm-url=@{/booking/payment/{bid}/confirm(bid=${booking.id}, paymentCode=${payment.transactionRef})}">
+							<img id="momo-qr-img" alt="QR Momo"/>
+						</div>
+
+						<p class="momo-qr-note mt-3">
+							Sử dụng App MoMo hoặc camera để quét mã QR.
+						</p>
+					</div>
+				</div>
+
+				<!-- INFO RIGHT (col-md-5) -->
+				<div class="col-md-5">
+					<div class="card payment-card">
+						<h3 style="margin-top:0;">
+							<i class="bi bi-receipt"></i> Thông tin thanh toán
+						</h3>
+						<p class="muted" style="margin-top:0.3rem;">
+							Tour:
+							<strong th:text="${tour != null ? tour.name : '-'}">-</strong>
+						</p>
+						<p class="muted" style="margin-top:0.35rem;">
+							Lịch:
+							<strong th:text="${schedule != null ? schedule.startDate : '-'}">-</strong>
+							- <strong th:text="${schedule != null ? schedule.endDate : '-'}">-</strong>
+						</p>
+						<p class="muted" style="margin-top:0.35rem;">
+							Số người: <strong th:text="${booking.partySize}">1</strong>
+						</p>
+
+						<div class="momo-amount">
+							<p class="muted" style="margin:0 0 0.2rem;">Số tiền</p>
+							<p class="price" style="margin:0;" th:text="${#numbers.formatDecimal(payment.amount, 0, 'POINT', 0, 'COMMA')} + ' VNĐ'">0 VNĐ</p>
+						</div>
+
+						<div class="momo-payment-code">
+							<p class="muted" style="margin:0 0 0.4rem;">Mã chuyển khoản Momo</p>
+							<code th:text="${payment.transactionRef}" style="display:block; word-break:break-all; padding:0.6rem 0.75rem; border-radius:12px; border:1px solid var(--line); background:#fff;"></code>
+						</div>
+
+						<p class="muted" style="margin:0.7rem 0 0;">
+							Phương thức: <strong>Chuyển khoản Momo</strong> (demo).
+						</p>
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</main>
+
+	<script>
+		(function () {
+			const imgEl = document.getElementById('momo-qr-img');
+			const wrapperEl = document.querySelector('.qr-wrapper');
+			if (!wrapperEl || !imgEl) return;
+			const confirmUrl = wrapperEl.dataset.confirmUrl;
+			// Đảm bảo QR chứa URL TUYỆT ĐỐI (tránh quét ra thiếu host -> lỗi "can't be reached")
+			const absoluteUrl = confirmUrl && confirmUrl.startsWith('http')
+					? confirmUrl
+					: window.location.origin + (confirmUrl || '');
+			imgEl.src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(absoluteUrl);
+		})();
+	</script>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>
+

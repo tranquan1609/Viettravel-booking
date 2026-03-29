@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Đăng ký</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main>
+		<h1>Tao tai khoan moi</h1>
+		<p class="muted">Buoc 1: nhap thong tin. He thong se gui <strong>ma 6 so</strong> ve email cua ban; buoc tiep theo nhap ma de kich hoat tai khoan.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'username'}">Username da ton tai.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'email'}">Email da duoc su dung.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'missing'}">Vui long nhap day du thong tin.</p>
+		<form class="card" method="post" th:action="@{/auth/register}">
+			<label>Username</label>
+			<input type="text" name="username" required autocomplete="username"/>
+			<label>Email</label>
+			<input type="email" name="email" required autocomplete="email"/>
+			<label>Mat khau</label>
+			<input type="password" name="password" required autocomplete="new-password"/>
+			<button type="submit">Tiep tuc — nhan ma qua email</button>
+		</form>
+		<p class="muted">Da co ma? <a th:href="@{/auth/register/confirm}">Nhap ma xac thuc</a></p>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>

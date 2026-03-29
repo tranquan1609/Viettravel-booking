@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Chi tiet pass ve</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main>
+		<p><a th:href="@{/pass-market}">← Tro lai khu pass ve</a></p>
+		<h1>Pass ve #<span th:text="${listing.id}">0</span></h1>
+
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'gone'}">Tin nay da duoc ban hoac da go.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'self'}">Ban khong the mua tin dang cua chinh minh.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'funds'}">So du vi khong du. Hay kiem tra <a th:href="@{/me/profile}">ho so</a>.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'bookingStatus'}">Don booking khong con hop le de mua.</p>
+
+		<div class="card">
+			<p><strong>Tour:</strong> <span th:text="${listing.booking.schedule.tour.name}">-</span></p>
+			<p><strong>Lich:</strong> <span th:text="|${listing.booking.schedule.startDate} → ${listing.booking.schedule.endDate}|">-</span></p>
+			<p><strong>So khach (booking):</strong> <span th:text="${listing.booking.partySize}">1</span></p>
+			<p><strong>Gia da tra khi dat (don):</strong>
+				<span th:text="${#numbers.formatDecimal(listing.booking.finalPrice, 0, 'POINT', 0, 'COMMA') + ' VND'}">0</span>
+			</p>
+			<p><strong>Gia niem yet toi da cho phep (70%):</strong>
+				<span th:text="${#numbers.formatDecimal(maxHint, 0, 'POINT', 0, 'COMMA') + ' VND'}">0</span>
+			</p>
+			<p><strong>Gia ban:</strong>
+				<span class="price" th:text="${#numbers.formatDecimal(listing.listPrice, 0, 'POINT', 0, 'COMMA') + ' VND'}">0</span>
+			</p>
+			<p><strong>Nguoi ban:</strong> <span th:text="${listing.seller.username}">user</span></p>
+			<p><strong>Trang thai tin:</strong> <span th:text="${listing.status}">LISTED</span></p>
+		</div>
+
+		<form th:if="${navUser != null and listing.status.name() == 'LISTED'}" method="post" th:action="@{/pass-market/{id}/buy(id=${listing.id})}">
+			<button type="submit" class="btn btn-primary">Mua bang vi (demo)</button>
+		</form>
+		<p class="muted" th:if="${listing.status.name() != 'LISTED'}">Tin nay khong con mo ban.</p>
+		<p class="muted" th:if="${navUser == null and listing.status.name() == 'LISTED'}">Ban can <a th:href="@{/auth/login}">dang nhap</a> de mua.</p>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Khuyến mãi</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main>
+		<h1>Buoc 2 - Khuyen mai va so luong khach</h1>
+		<p class="muted">Lich da chon: <strong th:text="${scheduleId}">-</strong></p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'slots'}">Khong du so cho cho so luong ban chon.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'partySize'}">So luong khach khong hop le.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'concurrent'}">Lich vua duoc cap nhat boi giao dich khac, vui long thu lai.</p>
+		<form class="card" method="get" th:action="@{/booking/tour/{tid}/confirm(tid=${tour.id})}">
+			<input type="hidden" name="scheduleId" th:value="${scheduleId}"/>
+			<label>Ma uu dai</label>
+			<input type="text" name="promoCode" placeholder="TET2025"/>
+			<label>So nguoi di tour (partySize)</label>
+			<input type="number" name="partySize" value="1" min="1"/>
+			<button type="submit" class="btn">Sang buoc xac nhan</button>
+		</form>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>

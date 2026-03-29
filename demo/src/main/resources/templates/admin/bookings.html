@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Admin - Bookings</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main>
+		<p><a th:href="@{/admin}">← Quay lai admin</a></p>
+		<h1>Quan ly booking</h1>
+		<p class="alert alert-info" th:if="${param.error != null}">Khong tim thay booking hoac thao tac khong hop le.</p>
+		<form class="card" method="get" th:action="@{/admin/bookings}">
+			<label>Loc theo trang thai</label>
+			<select name="status">
+				<option value="">Tat ca</option>
+				<option th:each="s : ${statuses}" th:value="${s}" th:selected="${selectedStatus != null and selectedStatus == s}" th:text="${s}">PENDING</option>
+			</select>
+			<button type="submit">Loc</button>
+		</form>
+		<table class="card" th:if="${!#lists.isEmpty(bookings)}">
+			<tr><th>ID</th><th>User</th><th>Tour</th><th>Status</th><th>Final Price</th><th></th></tr>
+			<tr th:each="b : ${bookings}">
+				<td th:text="${b.id}">1</td>
+				<td th:text="${b.user != null ? b.user.username : '-'}">u</td>
+				<td th:text="${(b.schedule != null and b.schedule.tour != null) ? b.schedule.tour.name : '-'}">tour</td>
+				<td th:text="${b.status}">CONFIRMED</td>
+				<td th:text="${#numbers.formatDecimal(b.finalPrice, 0, 'POINT', 0, 'COMMA')} + ' VNĐ'">0</td>
+				<td><a th:href="@{/admin/bookings/{id}(id=${b.id})}">Chi tiet</a></td>
+			</tr>
+		</table>
+		<div class="card muted" th:if="${#lists.isEmpty(bookings)}">Khong co booking nao.</div>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>

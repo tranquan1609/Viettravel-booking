@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Khu pass ve</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main>
+		<h1>Khu pass ve</h1>
+		<p class="muted">Nguoi ban lai booking da xac nhan voi muc gia toi da 70% so voi tien da tra cho don. Thanh toan bang vi noi bo (demo).</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'missing'}">Tin dang khong ton tai.</p>
+
+		<div class="card" th:if="${listings == null or #lists.isEmpty(listings)}">
+			<p>Hien chua co tin dang ban nao.</p>
+			<p><a th:href="@{/me/bookings}">Xem don cua toi</a> de dang ban tu trang pass ve.</p>
+		</div>
+
+		<table class="card" th:if="${listings != null and !#lists.isEmpty(listings)}">
+			<tr>
+				<th>Tour</th>
+				<th>Ngay khoi hanh</th>
+				<th>So khach</th>
+				<th>Gia niem yet</th>
+				<th></th>
+			</tr>
+			<tr th:each="l : ${listings}">
+				<td th:text="${l.booking.schedule.tour.name}">Tour</td>
+				<td th:text="${l.booking.schedule.startDate}">-</td>
+				<td th:text="${l.booking.partySize}">1</td>
+				<td th:text="${#numbers.formatDecimal(l.listPrice, 0, 'POINT', 0, 'COMMA') + ' VND'}">0</td>
+				<td><a class="btn btn-secondary" th:href="@{/pass-market/{id}(id=${l.id})}">Chi tiet / Mua</a></td>
+			</tr>
+		</table>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>

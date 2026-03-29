@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Admin — Địa điểm</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main>
+		<p><a th:href="@{/admin}">← Quay lai admin</a></p>
+		<h1>Quan ly dia diem</h1>
+		<p class="alert alert-success" th:if="${param.created != null}">Da tao dia diem moi.</p>
+		<p class="alert alert-success" th:if="${param.updated != null}">Da cap nhat dia diem.</p>
+		<p class="alert alert-success" th:if="${param.deleted != null}">Da xoa dia diem.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'invalid'}">Vui long nhap ten dia diem hop le.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'inuse'}">Khong the xoa dia diem dang duoc gan cho tour.</p>
+		<form class="card" method="post" th:action="@{/admin/locations}">
+			<h3>Tao dia diem moi</h3>
+			<p class="muted">Form giao dien de tiep tuc noi service CRUD trong giai doan tiep theo.</p>
+			<label>Ten dia diem</label>
+			<input type="text" name="name" placeholder="VD: Da Nang"/>
+			<label>Mo ta ngan</label>
+			<textarea name="description" placeholder="Mo ta ve dia danh"></textarea>
+			<button type="submit">Luu dia diem</button>
+		</form>
+		<table class="card" th:if="${!#lists.isEmpty(locations)}">
+			<tr><th>ID</th><th>Ten dia diem</th><th>Mo ta</th><th>Thao tac</th></tr>
+			<tr th:each="l : ${locations}">
+				<td th:text="${l.id}">1</td>
+				<td th:text="${l.name}">—</td>
+				<td th:text="${l.description}">—</td>
+				<td>
+					<form method="post" th:action="@{/admin/locations/{id}/update(id=${l.id})}">
+						<input type="text" name="name" th:value="${l.name}" style="margin-bottom:.35rem;"/>
+						<input type="text" name="description" th:value="${l.description}" style="margin-bottom:.35rem;"/>
+						<button type="submit" class="btn btn-secondary" style="margin-top:0;">Cap nhat</button>
+					</form>
+					<form method="post" th:action="@{/admin/locations/{id}/delete(id=${l.id})}">
+						<button type="submit" class="btn btn-danger" style="margin-top:.35rem;">Xoa</button>
+					</form>
+				</td>
+			</tr>
+		</table>
+		<div class="card muted" th:if="${#lists.isEmpty(locations)}">Chua co dia diem nao trong he thong.</div>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>

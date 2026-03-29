@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Admin - Itinerary</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main>
+		<p><a th:href="@{/admin/tours}">← Quay lai quan ly tour</a></p>
+		<h1>Lich trinh tour: <span th:text="${tour.name}">Tour</span></h1>
+		<p class="alert alert-success" th:if="${param.created != null}">Da them ngay lich trinh.</p>
+		<p class="alert alert-success" th:if="${param.updated != null}">Da cap nhat lich trinh.</p>
+		<p class="alert alert-success" th:if="${param.deleted != null}">Da xoa lich trinh.</p>
+		<p class="alert alert-info" th:if="${param.error != null}">Du lieu lich trinh khong hop le.</p>
+
+		<form class="card" method="post" th:action="@{/admin/tours/{id}/itinerary(id=${tour.id})}">
+			<h3>Them ngay lich trinh</h3>
+			<label>Ngay thu</label>
+			<input type="number" name="dayNumber" min="1" required/>
+			<label>Tieu de</label>
+			<input type="text" name="title" placeholder="VD: Kham pha pho co"/>
+			<label>Noi dung</label>
+			<textarea name="content" placeholder="Chi tiet hoat dong trong ngay"></textarea>
+			<button type="submit">Them lich trinh</button>
+		</form>
+
+		<div class="card" th:if="${itineraryDays != null and !#lists.isEmpty(itineraryDays)}">
+			<h3>Danh sach lich trinh</h3>
+			<div class="card" th:each="d : ${itineraryDays}">
+				<form method="post" th:action="@{/admin/tours/{tourId}/itinerary/{dayId}/update(tourId=${tour.id}, dayId=${d.id})}">
+					<label>Ngay thu</label>
+					<input type="number" name="dayNumber" min="1" th:value="${d.dayNumber}"/>
+					<label>Tieu de</label>
+					<input type="text" name="title" th:value="${d.title}"/>
+					<label>Noi dung</label>
+					<textarea name="content" th:text="${d.content}"></textarea>
+					<button type="submit" class="btn btn-secondary">Cap nhat</button>
+				</form>
+				<form method="post" th:action="@{/admin/tours/{tourId}/itinerary/{dayId}/delete(tourId=${tour.id}, dayId=${d.id})}">
+					<button type="submit" class="btn btn-danger">Xoa ngay</button>
+				</form>
+			</div>
+		</div>
+		<div class="card muted" th:if="${itineraryDays == null or #lists.isEmpty(itineraryDays)}">Tour chua co lich trinh chi tiet.</div>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>

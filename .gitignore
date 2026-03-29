@@ -1,0 +1,20 @@
+# Maven
+demo/target/
+**/target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# Local secrets — copy từ application.properties.example rồi đổi tên hoặc dùng file này cho riêng máy bạn
+demo/src/main/resources/application-local.properties
+
+# Upload runtime (file người dùng / ảnh tour — tùy chọn: bỏ dòng nếu muốn commit mẫu)
+uploads/
+demo/uploads/
+
+# OS
+Thumbs.db
+Desktop.ini

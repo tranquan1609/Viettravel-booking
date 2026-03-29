@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Hồ sơ</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main>
+		<h1>Ho so ca nhan</h1>
+		<p class="alert alert-success" th:if="${param.saved != null}">Thong tin da duoc cap nhat.</p>
+		<p class="alert alert-info" th:if="${param.demo != null}">Ban da dang nhap thanh cong.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'email'}">Email da ton tai trong he thong.</p>
+		<div class="card">
+			<h3>Diem thuong hien tai</h3>
+			<p class="price" th:text="${me != null ? me.points : 0}">0</p>
+			<p class="muted">Quy doi tam: 1 diem moi 100000 VND gia tri booking.</p>
+		</div>
+		<div class="card">
+			<h3>Vi noi bo (mua pass ve)</h3>
+			<p class="price" th:text="${me != null and me.walletBalance != null ? #numbers.formatDecimal(me.walletBalance, 0, 'POINT', 0, 'COMMA') + ' VND' : '0 VND'}">0</p>
+			<p class="muted">Dung de mua pass tren <a th:href="@{/pass-market}">khu pass ve</a> (demo).</p>
+		</div>
+		<form class="card" method="post" th:action="@{/me/profile}">
+			<label>Ho ten</label>
+			<input type="text" name="fullName" th:value="${me != null ? me.fullName : ''}"/>
+			<label>So dien thoai</label>
+			<input type="text" name="phone" th:value="${me != null ? me.phone : ''}"/>
+			<label>Email</label>
+			<input type="email" name="email" th:value="${me != null ? me.email : ''}"/>
+			<button type="submit">Luu thay doi</button>
+		</form>
+		<div class="card" th:if="${pointsHistories != null and !#lists.isEmpty(pointsHistories)}">
+			<h3>Lich su diem gan day</h3>
+			<table>
+				<tr><th>Loai</th><th>Diem</th><th>Ly do</th></tr>
+				<tr th:each="p : ${pointsHistories}">
+					<td th:text="${p.type}">EARN</td>
+					<td th:text="${p.points}">0</td>
+					<td th:text="${p.reason}">-</td>
+				</tr>
+			</table>
+		</div>
+		<p><a th:href="@{/me/password}">Doi mat khau</a></p>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>

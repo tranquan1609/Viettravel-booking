@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Xác nhận đặt</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main>
+		<h1>Buoc 3 - Xac nhan dat tour</h1>
+		<div class="card">
+			<p><strong>Tour:</strong> <span th:text="${tour.name}">Tour</span></p>
+			<p><strong>Lich:</strong> <span th:text="${schedule != null ? schedule.startDate : '-'}">-</span> - <span th:text="${schedule != null ? schedule.endDate : '-'}">-</span></p>
+			<p><strong>So nguoi:</strong> <span th:text="${partySize}">1</span></p>
+			<p><strong>Ma uu dai:</strong> <span th:text="${promoCode != null and !promoCode.isBlank() ? promoCode : 'Khong su dung'}">none</span></p>
+			<p class="muted" th:if="${promotionApplied}">Ma uu dai hop le va da duoc ap dung.</p>
+			<p class="muted" th:unless="${promotionApplied}">Khong co uu dai hop le duoc ap dung.</p>
+			<p><strong>Gia goc:</strong> <span th:text="${#numbers.formatDecimal(totalPrice, 0, 'POINT', 0, 'COMMA')} + ' VNĐ'">0</span></p>
+			<p><strong>Giam gia:</strong> <span th:text="${#numbers.formatDecimal(discountAmount, 0, 'POINT', 0, 'COMMA')} + ' VNĐ'">0</span></p>
+			<p class="price" th:text="${#numbers.formatDecimal(finalPrice, 0, 'POINT', 0, 'COMMA')} + ' VNĐ'">0</p>
+			<p class="muted">Sau khi bấm xác nhận, hệ thống tạo đơn chờ thanh toán và giữ chỗ. Bạn sẽ chuyển sang bước 4 để thanh toán bằng chuyển khoản Momo.</p>
+			<label>Ghi chu lien he</label>
+			<textarea name="note" form="fconfirm"></textarea>
+		</div>
+		<form id="fconfirm" method="post" th:action="@{/booking/tour/{tid}/submit(tid=${tour.id})}">
+			<input type="hidden" name="scheduleId" th:value="${scheduleId}"/>
+			<input type="hidden" name="partySize" th:value="${partySize}"/>
+			<input type="hidden" name="promoCode" th:value="${promoCode}"/>
+			<button type="submit" class="btn">Xac nhan dat tour &amp; chuyen sang thanh toan</button>
+		</form>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title th:text="${tour.name}">Chi tiết</title>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main>
+		<p><a th:href="@{/tours}"><i class="fa-solid fa-arrow-left"></i> Quay lai danh sach tour</a></p>
+		<div class="alert alert-success" th:if="${param.reviewed != null}">
+			Cam on ban da gui danh gia cho tour nay.
+		</div>
+
+		<section class="tour-hero card">
+			<div class="tour-hero__banner">
+				<img th:src="${(tour.coverImage != null and !#strings.isEmpty(tour.coverImage)) ? tour.coverImage : 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1600&q=80'}"
+				     th:alt="${tour.name}" loading="lazy"/>
+			</div>
+			<div class="tour-hero__content">
+				<div>
+					<h1 th:text="${tour.name}">Tour</h1>
+					<p class="muted" th:if="${tour.location != null}">
+						<i class="fa-solid fa-location-dot"></i>
+						<span th:text="${tour.location.name}">Dia diem</span>
+					</p>
+					<div class="tour-hero__meta">
+						<span><i class="fa-solid fa-star"></i> <strong th:text="${#numbers.formatDecimal(avgRating, 1, 'COMMA', 1, 'POINT')}">0.0</strong> (<span th:text="${reviewCount}">0</span> danh gia)</span>
+						<span><i class="fa-solid fa-users"></i> <strong th:text="${bookedGuests}">0</strong> khach da dat</span>
+					</div>
+				</div>
+				<div class="tour-hero__price-wrap">
+					<p class="tour-hero__price" th:text="${#numbers.formatDecimal(tour.price, 0, 'POINT', 0, 'COMMA')} + ' VNĐ'">0 VNĐ</p>
+					<a class="btn tour-hero__book-btn" th:href="@{/booking/tour/{id}(id=${tour.id})}">
+						<i class="fa-solid fa-ticket"></i> Dat tour ngay
+					</a>
+				</div>
+			</div>
+		</section>
+
+		<div class="tour-layout">
+			<div class="tour-main">
+				<section class="card">
+					<h3><i class="fa-regular fa-images"></i> Gallery anh</h3>
+					<div class="tour-gallery-grid">
+						<img th:if="${tour.coverImage != null and !#strings.isEmpty(tour.coverImage)}" th:src="${tour.coverImage}" th:alt="${tour.name}" loading="lazy"/>
+						<img th:each="img : ${tour.gallery}" th:src="${img.imageUrl}" th:alt="${tour.name}" loading="lazy"/>
+					</div>
+					<div class="actions">
+						<a class="btn btn-secondary" th:href="@{/tours/{id}/preview(id=${tour.id})}"><i class="fa-solid fa-map-location-dot"></i> Xem truoc dia diem</a>
+						<a class="btn" th:href="@{/tours/{id}/gallery(id=${tour.id})}"><i class="fa-solid fa-images"></i> Xem gallery day du</a>
+					</div>
+				</section>
+
+				<section class="card">
+					<h3><i class="fa-regular fa-calendar-days"></i> Lich trinh chi tiet theo ngay</h3>
+					<div th:if="${itineraryDays == null or #lists.isEmpty(itineraryDays)}" class="muted">Tour chua cap nhat lich trinh theo ngay.</div>
+					<div class="tour-itinerary" th:if="${itineraryDays != null and !#lists.isEmpty(itineraryDays)}">
+						<div class="tour-itinerary__item" th:each="d : ${itineraryDays}">
+							<div class="tour-itinerary__day" th:text="${'Ngay ' + d.dayNumber}">Ngay 1</div>
+							<div>
+								<strong th:text="${d.title}">Tieu de</strong>
+								<p th:text="${d.content}">Noi dung</p>
+							</div>
+						</div>
+					</div>
+				</section>
+
+				<section class="card">
+					<h3><i class="fa-solid fa-circle-check"></i> Bao gom / Khong bao gom</h3>
+					<div class="tour-includes-grid">
+						<div>
+							<strong>Bao gom</strong>
+							<ul>
+								<li>Khach san theo chuong trinh</li>
+								<li>Xe dua don va huong dan vien</li>
+								<li>Ve tham quan theo lich trinh</li>
+							</ul>
+						</div>
+						<div>
+							<strong>Khong bao gom</strong>
+							<ul>
+								<li>Chi tieu ca nhan ngoai chuong trinh</li>
+								<li>Do uong ngoai bua an</li>
+								<li>VAT va tip (neu co)</li>
+							</ul>
+						</div>
+					</div>
+				</section>
+
+				<section class="card">
+					<h3><i class="fa-regular fa-comments"></i> Danh gia khach hang</h3>
+					<div th:if="${reviews == null or #lists.isEmpty(reviews)}" class="muted">Chua co danh gia nao cho tour nay.</div>
+					<div class="tour-review-list" th:if="${reviews != null and !#lists.isEmpty(reviews)}">
+						<div class="tour-review-item" th:each="rv : ${reviews}">
+							<div class="tour-review-item__head">
+								<strong th:text="${rv.user != null and rv.user.fullName != null and !#strings.isEmpty(rv.user.fullName) ? rv.user.fullName : (rv.user != null ? rv.user.username : 'Khach hang')}">Nguoi dung</strong>
+								<span class="tour-review-stars">
+									<th:block th:each="i : ${#numbers.sequence(1, 5)}">
+										<i th:class="${i <= rv.rating} ? 'fa-solid fa-star' : 'fa-regular fa-star'"></i>
+									</th:block>
+								</span>
+							</div>
+							<p th:text="${rv.comment != null and !#strings.isEmpty(rv.comment) ? rv.comment : 'Trai nghiem rat tot.'}">Noi dung</p>
+						</div>
+					</div>
+					<div class="actions">
+						<a class="btn btn-secondary" th:href="@{/tours/{id}/reviews/new(id=${tour.id})}">
+							<i class="fa-regular fa-pen-to-square"></i> Viet danh gia
+						</a>
+					</div>
+				</section>
+			</div>
+
+			<aside class="tour-side">
+				<section class="card tour-booking-card">
+					<h3><i class="fa-solid fa-calendar-check"></i> Dat tour nhanh</h3>
+					<form method="get" th:action="@{/booking/tour/{id}/confirm(id=${tour.id})}" id="quick-booking-form">
+						<label>Chon lich khoi hanh</label>
+						<select name="scheduleId" id="scheduleId" required>
+							<option value="">-- Chon lich --</option>
+							<option th:each="s : ${tour.schedules}"
+							        th:value="${s.id}"
+							        th:disabled="${s.slots <= 0}"
+							        th:attr="data-slots=${s.slots},data-start=${s.startDate},data-end=${s.endDate}"
+							        th:text="${s.startDate + ' - ' + s.endDate + ' (' + (s.slots > 0 ? 'Con ' + s.slots + ' cho' : 'Het cho') + ')'}">
+								Lich
+							</option>
+						</select>
+
+						<label>So nguoi</label>
+						<input type="number" id="partySize" name="partySize" min="1" max="50" value="1" required/>
+
+						<p class="muted" id="scheduleMeta">Chon lich de xem thong tin cho trong.</p>
+						<p class="tour-booking-card__total">Tong tam tinh: <strong id="calcTotal">0 VNĐ</strong></p>
+
+						<button type="submit" class="btn"><i class="fa-solid fa-credit-card"></i> Tiep tuc dat tour</button>
+					</form>
+				</section>
+			</aside>
+		</div>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+	<script th:inline="javascript">
+		(function () {
+			var scheduleEl = document.getElementById('scheduleId');
+			var partyEl = document.getElementById('partySize');
+			var totalEl = document.getElementById('calcTotal');
+			var metaEl = document.getElementById('scheduleMeta');
+			var unitPrice = /*[[${tour.price}]]*/ 0;
+			function formatVnd(n) {
+				var value = Number(n || 0);
+				return value.toLocaleString('vi-VN') + ' VNĐ';
+			}
+			function recalc() {
+				var qty = Math.max(1, Number(partyEl && partyEl.value ? partyEl.value : 1));
+				var total = unitPrice * qty;
+				if (totalEl) {
+					totalEl.textContent = formatVnd(total);
+				}
+				if (!scheduleEl || !metaEl) return;
+				var opt = scheduleEl.options[scheduleEl.selectedIndex];
+				if (!opt || !opt.value) {
+					metaEl.textContent = 'Chon lich de xem thong tin cho trong.';
+					return;
+				}
+				var slots = Number(opt.getAttribute('data-slots') || 0);
+				var start = opt.getAttribute('data-start') || '';
+				var end = opt.getAttribute('data-end') || '';
+				metaEl.textContent = 'Lich ' + start + ' - ' + end + ', con ' + slots + ' cho.';
+			}
+			if (scheduleEl) scheduleEl.addEventListener('change', recalc);
+			if (partyEl) partyEl.addEventListener('input', recalc);
+			recalc();
+		})();
+	</script>
+</body>
+</html>

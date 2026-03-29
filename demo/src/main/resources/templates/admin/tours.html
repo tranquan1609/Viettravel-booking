@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Admin — Tour</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+	<div th:replace="~{fragments/nav :: header}"></div>
+	<main>
+		<p><a th:href="@{/admin}">← Quay lai admin</a></p>
+		<h1>Quan ly tour</h1>
+		<p class="alert alert-success" th:if="${param.created != null}">Da tao tour moi.</p>
+		<p class="alert alert-success" th:if="${param.updated != null}">Da cap nhat tour.</p>
+		<p class="alert alert-success" th:if="${param.deleted != null}">Da xoa tour.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'invalid'}">Thong tin tour khong hop le (ten/gia).</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'location'}">Ban can tao dia diem truoc, sau do moi tao duoc tour.</p>
+		<p class="alert alert-info" th:if="${param.error != null and param.error[0] == 'inuse'}">Khong the xoa tour da co lich khoi hanh.</p>
+		<form class="card" method="post" enctype="multipart/form-data" th:action="@{/admin/tours}">
+			<h3>Tao tour moi</h3>
+			<label>Ten tour</label>
+			<input type="text" name="name" placeholder="VD: Kham pha Vinh Ha Long"/>
+			<label>Gia ban</label>
+			<input type="number" name="price" placeholder="0" min="0" step="1000" required/>
+			<label>Dia diem</label>
+			<select name="locationId" required>
+				<option value="">-- Chon dia diem --</option>
+				<option th:each="loc : ${locations}" th:value="${loc.id}" th:text="${loc.name + ' (#' + loc.id + ')'}"></option>
+			</select>
+			<label>Loai tour</label>
+			<select name="scope" required>
+				<option value="DOMESTIC">Trong nuoc</option>
+				<option value="INTERNATIONAL">Quoc te</option>
+			</select>
+			<label>Danh muc (chon duoc nhieu)</label>
+			<div class="grid grid-2">
+				<label th:each="cat : ${tourCategories}" style="margin-top:.2rem;">
+					<input type="checkbox" name="categories" th:value="${cat.name()}" style="width:auto; margin-right:.35rem;"/>
+					<span th:text="${cat.emoji + ' ' + cat.displayName}">Danh muc</span>
+				</label>
+			</div>
+			<label>Mo ta</label>
+			<textarea name="description" placeholder="Mo ta lich trinh tour"></textarea>
+			<label>Cover image (upload tu may)</label>
+			<input type="file" name="coverFile" accept="image/*"/>
+			<label>Model 3D — tai len tu may (.glb hoac .gltf)</label>
+			<input type="file" name="model3dFile" accept=".glb,.gltf,model/gltf-binary,model/gltf+json"/>
+			<label class="muted" style="margin-top:-0.25rem;">Hoac dán URL (Sketchfab / file ngoai)</label>
+			<input type="url" name="model3dUrl" placeholder="https://... hoac de trong neu da tai file"/>
+			<label>Poster 3D — tai anh tu may (tuy chon)</label>
+			<input type="file" name="model3dPosterFile" accept="image/*"/>
+			<label class="muted" style="margin-top:-0.25rem;">Hoac URL anh preview</label>
+			<input type="url" name="model3dPoster" placeholder="https://.../poster.jpg"/>
+			<label>
+				<input type="checkbox" name="active" checked style="width:auto; margin-right:.4rem;"/> Dang ban
+			</label>
+			<p class="muted" th:if="${#lists.isEmpty(locations)}">Chua co dia diem. Hay tao dia diem tai trang Quan ly dia diem truoc.</p>
+			<button type="submit" th:disabled="${#lists.isEmpty(locations)}">Luu tour</button>
+		</form>
+		<table class="card" th:if="${!#lists.isEmpty(tours)}">
+			<tr><th>ID</th><th>Ten tour</th><th>Gia</th><th>Loai</th><th>Danh muc</th><th>Trang thai</th><th>Location</th><th>Thao tac</th></tr>
+			<tr th:each="t : ${tours}">
+				<td th:text="${t.id}">1</td>
+				<td th:text="${t.name}">—</td>
+				<td th:text="${#numbers.formatDecimal(t.price, 0, 'POINT', 0, 'COMMA')} + ' VNĐ'">0</td>
+				<td th:text="${t.scope != null and t.scope.name() == 'INTERNATIONAL' ? 'Quoc te' : 'Trong nuoc'}">Trong nuoc</td>
+				<td th:text="${t.categories != null and !#sets.isEmpty(t.categories) ? (#sets.size(t.categories) + ' danh muc') : '-'}">-</td>
+				<td th:text="${t.active ? 'Dang ban' : 'Tam dung'}">true</td>
+				<td th:text="${t.location != null ? t.location.id : '-'}">1</td>
+				<td>
+					<form method="post" enctype="multipart/form-data" th:action="@{/admin/tours/{id}/update(id=${t.id})}">
+						<input type="text" name="name" th:value="${t.name}" style="margin-bottom:.35rem;"/>
+						<input type="number" name="price" th:value="${t.price}" min="0" step="1000" style="margin-bottom:.35rem;"/>
+						<select name="locationId" style="margin-bottom:.35rem;" required>
+							<option value="">-- Chon dia diem --</option>
+							<option th:each="loc : ${locations}"
+							        th:value="${loc.id}"
+							        th:selected="${t.location != null and t.location.id == loc.id}"
+							        th:text="${loc.name + ' (#' + loc.id + ')'}"></option>
+						</select>
+						<select name="scope" style="margin-bottom:.35rem;" required>
+							<option value="DOMESTIC" th:selected="${t.scope == null or t.scope.name() == 'DOMESTIC'}">Trong nuoc</option>
+							<option value="INTERNATIONAL" th:selected="${t.scope != null and t.scope.name() == 'INTERNATIONAL'}">Quoc te</option>
+						</select>
+						<div class="grid grid-2" style="margin-bottom:.35rem;">
+							<label th:each="cat : ${tourCategories}" style="margin-top:.2rem;">
+								<input type="checkbox" name="categories" th:value="${cat.name()}"
+								       th:checked="${t.categories != null and t.categories.contains(cat)}"
+								       style="width:auto; margin-right:.35rem;"/>
+								<span th:text="${cat.emoji + ' ' + cat.displayName}">Danh muc</span>
+							</label>
+						</div>
+						<div class="muted" style="margin-bottom:.35rem;" th:if="${t.coverImage != null and !#strings.isEmpty(t.coverImage)}">
+							Anh hien tai: <a th:href="${t.coverImage}" target="_blank" th:text="${t.coverImage}">xem</a>
+						</div>
+						<div class="muted" style="margin-bottom:.35rem;" th:if="${t.model3dUrl != null and !#strings.isEmpty(t.model3dUrl)}">
+							Model 3D hien tai: <a th:href="${t.model3dUrl}" target="_blank" th:text="${t.model3dUrl}">xem</a>
+						</div>
+						<input type="file" name="coverFile" accept="image/*" style="margin-bottom:.35rem;"/>
+						<label class="muted" style="display:block;margin-bottom:.2rem;">Model 3D: tai .glb/.gltf</label>
+						<input type="file" name="model3dFile" accept=".glb,.gltf,model/gltf-binary,model/gltf+json" style="margin-bottom:.35rem;"/>
+						<input type="url" name="model3dUrl" th:value="${t.model3dUrl}" placeholder="Hoac URL Sketchfab / file ngoai" style="margin-bottom:.35rem;"/>
+						<label class="muted" style="display:block;margin-bottom:.2rem;">Poster 3D</label>
+						<input type="file" name="model3dPosterFile" accept="image/*" style="margin-bottom:.35rem;"/>
+						<input type="url" name="model3dPoster" th:value="${t.model3dPoster}" placeholder="Hoac URL anh" style="margin-bottom:.35rem;"/>
+						<input type="text" name="description" th:value="${t.description}" style="margin-bottom:.35rem;"/>
+						<label><input type="checkbox" name="active" th:checked="${t.active}" style="width:auto; margin-right:.35rem;"/>Dang ban</label>
+						<button type="submit" class="btn btn-secondary" style="margin-top:.35rem;">Cap nhat</button>
+					</form>
+					<form method="post" th:action="@{/admin/tours/{id}/delete(id=${t.id})}">
+						<button type="submit" class="btn btn-danger" style="margin-top:.35rem;">Xoa</button>
+					</form>
+					<p style="margin-top:.35rem;">
+						<a th:href="@{/admin/tours/{id}/itinerary(id=${t.id})}">Quan ly lich trinh</a>
+					</p>
+				</td>
+			</tr>
+		</table>
+		<div class="card muted" th:if="${#lists.isEmpty(tours)}">Chua co tour nao trong he thong.</div>
+	</main>
+	<div th:replace="~{fragments/nav :: footer}"></div>
+</body>
+</html>
